@@ -2,6 +2,7 @@
 
 ## 1.0.1 (2026-12-02)
 
+- Proof of work solves about 100× faster: a built-in synchronous SHA-256 replaces one async WebCrypto call per attempt. The default difficulty now takes about 0.3 s instead of many seconds, and solving also works on plain-HTTP pages.
 - README: logo and screenshot.
 
 ## 1.0.0 (2026-12-02)

@@ -170,3 +170,21 @@ describe("proof of work", () => {
     await expect(assess({ request: req(CHROME), pow: "x" })).rejects.toThrow(/powSecret/);
   });
 });
+
+describe("sha256", () => {
+  it("matches WebCrypto on every length around block boundaries, and on Unicode", async () => {
+    const { sha256HexSync } = await import("../src/sha256.js");
+    const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const inputs = ["", "abc", "नमस्ते 🌏", "x".repeat(1000)];
+    for (let n = 0; n <= 130; n++) inputs.push("a".repeat(n));
+    for (const s of inputs) expect(sha256HexSync(s), `length ${s.length}`).toBe(hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))));
+    expect(sha256HexSync("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  });
+
+  it("solves the default difficulty quickly", async () => {
+    const challenge = await createChallenge("a-test-secret-of-32-characters!!");
+    const solution = await solveChallenge({ ...challenge });
+    expect((await verifySolution(solution, "a-test-secret-of-32-characters!!")).ok).toBe(true);
+    expect(solution.took).toBeLessThan(3000);
+  });
+});

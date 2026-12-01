@@ -1,3 +1,5 @@
+import { sha256HexSync } from "./sha256.js";
+
 // Proof of work: the browser must find a number whose SHA-256 (with a random salt) matches the
 // challenge. Cheap for one visitor (a fraction of a second), expensive for a bot sending thousands
 // of requests. The challenge is signed with your secret, so it can't be forged, and expires.
@@ -20,11 +22,13 @@ export interface Solution extends Challenge {
   took?: number;
 }
 
+
 const enc = new TextEncoder();
 const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
-export async function sha256Hex(text: string): Promise<string> {
-  return hex(await crypto.subtle.digest("SHA-256", enc.encode(text)));
+/** Hex SHA-256 of a string. Synchronous, so solving tens of thousands of them stays fast. */
+export function sha256Hex(text: string): string {
+  return sha256HexSync(text);
 }
 
 async function hmacHex(secret: string, text: string): Promise<string> {
@@ -54,15 +58,19 @@ export async function createChallenge(secret: string, options: ChallengeOptions 
   const random = hex(crypto.getRandomValues(new Uint8Array(12)).buffer as ArrayBuffer);
   const salt = `${random}?expires=${expires}`;
   const number = crypto.getRandomValues(new Uint32Array(1))[0]! % (maxNumber + 1);
-  const challenge = await sha256Hex(salt + number);
+  const challenge = sha256Hex(salt + number);
   return { algorithm: "SHA-256", challenge, maxNumber, salt, signature: await hmacHex(secret, challenge) };
 }
 
-/** Solves a challenge. Runs in the browser (or anywhere with WebCrypto). */
+/**
+ * Solves a challenge. Runs in the browser (any page, HTTPS or not) or on a server. It pauses
+ * briefly every few thousand hashes so the page stays responsive.
+ */
 export async function solveChallenge(c: Challenge): Promise<Solution> {
   const start = Date.now();
   for (let n = 0; n <= c.maxNumber; n++) {
-    if ((await sha256Hex(c.salt + n)) === c.challenge) return { ...c, number: n, took: Date.now() - start };
+    if (sha256Hex(c.salt + n) === c.challenge) return { ...c, number: n, took: Date.now() - start };
+    if (n % 5000 === 4999) await new Promise((resolve) => setTimeout(resolve, 0));
   }
   throw new Error("No solution: the challenge is invalid");
 }
@@ -89,7 +97,7 @@ export async function verifySolution(solution: Solution | string, secret: string
   const expires = Number(/[?&]expires=(\d+)/.exec(s.salt)?.[1]);
   if (!expires || expires < Date.now() / 1000) return { ok: false, reason: "the proof of work has expired" };
   if (!sameText(await hmacHex(secret, s.challenge), s.signature)) return { ok: false, reason: "the proof of work wasn't issued by this server" };
-  if ((await sha256Hex(s.salt + s.number)) !== s.challenge) return { ok: false, reason: "the proof of work is wrong" };
+  if (sha256Hex(s.salt + s.number) !== s.challenge) return { ok: false, reason: "the proof of work is wrong" };
   return { ok: true, reason: "solved a proof-of-work challenge" };
 }
 
