@@ -1,6 +1,6 @@
 {
   "name": "@trustbot/ishuman",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Is that visitor human? A likely-human score (0–100) with reasons, from bot verification (trustbot), automation tell-tales in request headers, optional browser signals and a proof-of-work challenge. No CAPTCHA, no tracking, no third-party service.",
   "keywords": [
     "human",
