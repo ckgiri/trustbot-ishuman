@@ -1,12 +1,21 @@
-# @trustbot/ishuman
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/trustbot-ishuman/main/docs/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/ckgiri/trustbot-ishuman/main/docs/logo.svg" alt="@trustbot/ishuman" width="480">
+  </picture>
+</h1>
 
-<p>
+<p align="center">
   <a href="https://www.npmjs.com/package/@trustbot/ishuman"><img src="https://img.shields.io/npm/v/@trustbot/ishuman" alt="npm version"></a>
   <a href="https://github.com/ckgiri/trustbot-ishuman/actions/workflows/ci.yml"><img src="https://github.com/ckgiri/trustbot-ishuman/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/ckgiri/trustbot-ishuman/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@trustbot/ishuman" alt="MIT license"></a>
 </p>
 
 **Is that visitor human?** A score from 0 to 100, with the reasons behind it, for sign-up forms, comments, checkouts and APIs. No CAPTCHA, no tracking cookies, no third-party service.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ckgiri/trustbot-ishuman/main/docs/code.png" alt="assess() results for three visitors: a person in Chrome scored likely-human 85, a script with a copied Chrome User-Agent scored likely-bot, and python-requests scored bot" width="820">
+</p>
 
 ```js
 import { assess } from "@trustbot/ishuman";
